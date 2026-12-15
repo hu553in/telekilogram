@@ -22,12 +22,12 @@ jobs:
   check:
     permissions:
       contents: read
-    uses: hu553in/common-things/.github/workflows/check-go.yml@main
+    uses: hu553in/repo-ops/.github/workflows/check-go.yml@main
 
   docker:
     permissions:
       contents: read
-    uses: hu553in/common-things/.github/workflows/check-docker.yml@main
+    uses: hu553in/repo-ops/.github/workflows/check-docker.yml@main
     with:
       build_default_branch: ${{ github.event_name == 'workflow_dispatch' && !inputs.publish }}
       no_cache_filters: runner
@@ -42,7 +42,7 @@ jobs:
       contents: read
       id-token: write
       packages: write
-    uses: hu553in/common-things/.github/workflows/build-publish-attest-docker.yml@main
+    uses: hu553in/repo-ops/.github/workflows/build-publish-attest-docker.yml@main
     with:
       image: ghcr.io/${{ github.repository }}
       no_cache_filters: runner
