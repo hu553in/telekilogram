@@ -15,7 +15,7 @@ import (
 	"telekilogram/internal/summarizer"
 	"time"
 
-	"github.com/mmcdole/gofeed"
+	"github.com/mmcdole/gofeed/v2"
 )
 
 type telegramSummarizationCandidate struct {
@@ -27,7 +27,6 @@ type Parser struct {
 	db             *database.Database
 	summarizer     summarizer.Summarizer
 	summaryCache   *telegramSummaryCache
-	libParser      *gofeed.Parser
 	telegramClient *http.Client
 	feedCfg        config.FeedConfig
 	telegramCfg    config.TelegramConfig
@@ -37,7 +36,6 @@ type Parser struct {
 func NewParser(
 	db *database.Database,
 	s summarizer.Summarizer,
-	libParser *gofeed.Parser,
 	telegramClient *http.Client,
 	feedCfg config.FeedConfig,
 	telegramCfg config.TelegramConfig,
@@ -47,7 +45,6 @@ func NewParser(
 		db:             db,
 		summarizer:     s,
 		summaryCache:   newTelegramSummaryCache(feedCfg.TelegramSummaryCacheMaxEntries),
-		libParser:      libParser,
 		telegramClient: telegramClient,
 		feedCfg:        feedCfg,
 		telegramCfg:    telegramCfg,
@@ -66,7 +63,7 @@ func (p *Parser) ParseFeed(
 		return p.parseTelegramChannelFeed(ctx, feed, slug, normalizedFeedTitle)
 	}
 
-	parsed, err := p.libParser.ParseURLWithContext(normalizedFeedURL, ctx)
+	parsed, err := gofeed.ParseURL(ctx, normalizedFeedURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse feed (URL = %s): %w", normalizedFeedURL, err)
 	}
@@ -86,7 +83,7 @@ func (p *Parser) ParseFeed(
 	now := time.Now().Round(time.Hour)
 	cutoffTime := now.Add(-24*time.Hour - p.feedCfg.ParseFeedGracePeriod)
 
-	for _, item := range parsed.Items {
+	for i := range parsed.Items {
 		post, ok := p.parseFeedItem(
 			ctx,
 			now,
@@ -95,7 +92,7 @@ func (p *Parser) ParseFeed(
 			normalizedFeedURL,
 			parsedTitle,
 			feed.ID,
-			item,
+			&parsed.Items[i],
 		)
 		if !ok {
 			continue
@@ -119,10 +116,10 @@ func (p *Parser) parseFeedItem(
 ) (domain.Post, bool) {
 	publishedTime := now
 
-	if item.PublishedParsed != nil {
-		publishedTime = *item.PublishedParsed
-	} else if item.UpdatedParsed != nil {
-		publishedTime = *item.UpdatedParsed
+	if !item.Published.IsZero() {
+		publishedTime = item.Published
+	} else if !item.Updated.IsZero() {
+		publishedTime = item.Updated
 	}
 
 	if publishedTime.After(cutoffTime) {

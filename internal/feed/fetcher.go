@@ -16,14 +16,13 @@ import (
 	"telekilogram/internal/database"
 	"telekilogram/internal/summarizer"
 
-	"github.com/mmcdole/gofeed"
+	"github.com/mmcdole/gofeed/v2"
 	"mvdan.cc/xurls/v2"
 )
 
 type Fetcher struct {
 	db             *database.Database
 	parser         *Parser
-	libParser      *gofeed.Parser
 	telegramClient *http.Client
 	log            *slog.Logger
 }
@@ -35,13 +34,11 @@ func NewFetcher(
 	telegramCfg config.TelegramConfig,
 	log *slog.Logger,
 ) *Fetcher {
-	libParser := gofeed.NewParser()
 	telegramClient := &http.Client{Timeout: telegramCfg.ClientTimeout}
 
 	return &Fetcher{
 		db:             db,
-		parser:         NewParser(db, s, libParser, telegramClient, feedCfg, telegramCfg, log),
-		libParser:      libParser,
+		parser:         NewParser(db, s, telegramClient, feedCfg, telegramCfg, log),
 		telegramClient: telegramClient,
 		log:            log,
 	}
@@ -187,7 +184,7 @@ func (f *Fetcher) validateFeed(
 		}, nil
 	}
 
-	parsed, err := f.libParser.ParseURLWithContext(feedURL, ctx)
+	parsed, err := gofeed.ParseURL(ctx, feedURL)
 	if err != nil {
 		return nil, fmt.Errorf("parse feed (URL = %s): %w", feedURL, err)
 	}

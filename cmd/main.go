@@ -16,6 +16,10 @@ import (
 )
 
 func main() {
+	os.Exit(run())
+}
+
+func run() int {
 	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	slog.SetDefault(log)
 
@@ -32,7 +36,7 @@ func main() {
 			"error", err,
 			"dbPath", cfg.DBPath)
 
-		return
+		return 1
 	}
 	log.InfoContext(ctx, "DB is initialized",
 		"dbPath", cfg.DBPath)
@@ -46,7 +50,7 @@ func main() {
 			"error", err,
 			"allowedUsersCount", len(cfg.AllowedUsers))
 
-		return
+		return 1
 	}
 	log.InfoContext(ctx, "Bot is initialized",
 		"allowedUsersCount", len(cfg.AllowedUsers))
@@ -59,7 +63,7 @@ func main() {
 			"spec", scheduler.HourlyDigestSpec,
 			"timezone", time.FixedZone(scheduler.Timezone, scheduler.TimezoneOffsetSeconds).String())
 
-		return
+		return 1
 	}
 	defer sched.Stop()
 	log.InfoContext(ctx, "Scheduler is started",
@@ -87,6 +91,8 @@ func main() {
 	botInst.Stop()
 	log.InfoContext(ctx, "Bot is stopped",
 		"uptimeSeconds", time.Since(start).Seconds())
+
+	return 0
 }
 
 func initOpenAISummarizer(

@@ -11,9 +11,9 @@ import (
 
 const addOrIgnoreFeed = `-- name: AddOrIgnoreFeed :exec
 insert or ignore into
-    feeds (user_id, url, title)
+  feeds (user_id, url, title)
 values
-    (?, ?, ?)
+  (?, ?, ?)
 `
 
 type AddOrIgnoreFeedParams struct {
@@ -29,15 +29,15 @@ func (q *Queries) AddOrIgnoreFeed(ctx context.Context, arg AddOrIgnoreFeedParams
 
 const getHourFeeds = `-- name: GetHourFeeds :many
 select
-    f.id,
-    f.user_id,
-    f.url,
-    f.title
+  f.id,
+  f.user_id,
+  f.url,
+  f.title
 from
-    feeds as f
-    left join user_settings as us on us.user_id = f.user_id
+  feeds as f
+  left join user_settings as us on us.user_id = f.user_id
 where
-    us.auto_digest_hour_utc = ?
+  us.auto_digest_hour_utc = ?
 `
 
 func (q *Queries) GetHourFeeds(ctx context.Context, autoDigestHourUtc int64) ([]Feed, error) {
@@ -70,16 +70,16 @@ func (q *Queries) GetHourFeeds(ctx context.Context, autoDigestHourUtc int64) ([]
 
 const getHourFeedsMidnightUTC = `-- name: GetHourFeedsMidnightUTC :many
 select
-    f.id,
-    f.user_id,
-    f.url,
-    f.title
+  f.id,
+  f.user_id,
+  f.url,
+  f.title
 from
-    feeds as f
-    left join user_settings as us on us.user_id = f.user_id
+  feeds as f
+  left join user_settings as us on us.user_id = f.user_id
 where
-    us.user_id is null
-    or us.auto_digest_hour_utc = ?
+  us.user_id is null
+  or us.auto_digest_hour_utc = ?
 `
 
 func (q *Queries) GetHourFeedsMidnightUTC(ctx context.Context, autoDigestHourUtc int64) ([]Feed, error) {
@@ -112,13 +112,13 @@ func (q *Queries) GetHourFeedsMidnightUTC(ctx context.Context, autoDigestHourUtc
 
 const getUserFeeds = `-- name: GetUserFeeds :many
 select
-    id,
-    url,
-    title
+  id,
+  url,
+  title
 from
-    feeds
+  feeds
 where
-    user_id = ?
+  user_id = ?
 `
 
 type GetUserFeedsRow struct {
@@ -152,12 +152,12 @@ func (q *Queries) GetUserFeeds(ctx context.Context, userID int64) ([]GetUserFeed
 
 const getUserSettings = `-- name: GetUserSettings :one
 select
-    user_id,
-    auto_digest_hour_utc
+  user_id,
+  auto_digest_hour_utc
 from
-    user_settings
+  user_settings
 where
-    user_id = ?
+  user_id = ?
 `
 
 func (q *Queries) GetUserSettings(ctx context.Context, userID int64) (UserSetting, error) {
@@ -170,7 +170,7 @@ func (q *Queries) GetUserSettings(ctx context.Context, userID int64) (UserSettin
 const removeFeed = `-- name: RemoveFeed :exec
 delete from feeds
 where
-    id = ?
+  id = ?
 `
 
 func (q *Queries) RemoveFeed(ctx context.Context, id int64) error {
@@ -181,9 +181,9 @@ func (q *Queries) RemoveFeed(ctx context.Context, id int64) error {
 const updateFeedTitle = `-- name: UpdateFeedTitle :exec
 update feeds
 set
-    title = ?
+  title = ?
 where
-    id = ?
+  id = ?
 `
 
 type UpdateFeedTitleParams struct {
@@ -198,12 +198,12 @@ func (q *Queries) UpdateFeedTitle(ctx context.Context, arg UpdateFeedTitleParams
 
 const upsertUserSettings = `-- name: UpsertUserSettings :exec
 insert into
-    user_settings (user_id, auto_digest_hour_utc)
+  user_settings (user_id, auto_digest_hour_utc)
 values
-    (?, ?)
+  (?, ?)
 on conflict (user_id) do update
 set
-    auto_digest_hour_utc = excluded.auto_digest_hour_utc
+  auto_digest_hour_utc = excluded.auto_digest_hour_utc
 `
 
 type UpsertUserSettingsParams struct {

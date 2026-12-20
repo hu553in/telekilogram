@@ -74,7 +74,7 @@ func TestTelegramSummaryCacheKey(t *testing.T) {
 
 func TestParserSummarizeTelegramPostUsesCache(t *testing.T) {
 	stub := &stubSummarizer{summary: "cached summary"}
-	parser := NewParser(nil, stub, nil, nil, config.FeedConfig{
+	parser := NewParser(nil, stub, nil, config.FeedConfig{
 		TelegramSummaryCacheMaxEntries:  1024,
 		TelegramSummariesMaxParallelism: 4,
 		ParseFeedGracePeriod:            10 * time.Minute,
@@ -107,7 +107,7 @@ func TestParserSummarizeTelegramPostUsesCache(t *testing.T) {
 
 func TestParserSummarizeTelegramPostEditedTextBypassesCache(t *testing.T) {
 	stub := &stubSummarizer{summary: "original summary"}
-	parser := NewParser(nil, stub, nil, nil, config.FeedConfig{
+	parser := NewParser(nil, stub, nil, config.FeedConfig{
 		TelegramSummaryCacheMaxEntries:  1024,
 		TelegramSummariesMaxParallelism: 4,
 		ParseFeedGracePeriod:            10 * time.Minute,
@@ -154,7 +154,7 @@ func TestParserSummarizeTelegramPostEditedTextBypassesCache(t *testing.T) {
 
 func TestParserSummarizeTelegramPostsPreservesOrder(t *testing.T) {
 	echo := &echoCountingSummarizer{}
-	parser := NewParser(nil, echo, nil, nil, config.FeedConfig{
+	parser := NewParser(nil, echo, nil, config.FeedConfig{
 		TelegramSummaryCacheMaxEntries:  1024,
 		TelegramSummariesMaxParallelism: 4,
 		ParseFeedGracePeriod:            10 * time.Minute,

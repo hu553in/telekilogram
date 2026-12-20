@@ -20,8 +20,7 @@ delivers scheduled and on-demand digests, with optional OpenAI summaries for Tel
 
 - Go at the version declared in [`go.mod`](go.mod) or newer, and a C compiler for source builds
   (SQLite uses cgo)
-- Golangci-lint v2 for local checks
-- Make and Bun for repository tooling
+- Make
 - Telegram bot token
 - Writable SQLite database path
 - Optional: Docker for the published image
@@ -116,26 +115,16 @@ Telegram UI:
 
 ## Development
 
+Requires Make, Bun, `golangci-lint` v2, `lefthook`, `actionlint`, and `cog`.
+
 ```bash
-bunx lefthook install
+make install-deps
+lefthook install
 make check
 ```
 
-Use `make check-fix` to apply formatting before running the same full gate.
-
-Focused checks:
-
-```bash
-make lint
-make lint-fix
-make check-hooks
-make check-generated
-make check-deps
-make check-vulns
-make test
-make check-coverage
-make check-workflows
-```
+Run `make check-fix` to apply supported fixes before the full check, or `make check-static`
+(`make check-static-fix`) for offline static checks.
 
 Build and generated SQL:
 
@@ -143,3 +132,7 @@ Build and generated SQL:
 make build
 make sqlc
 ```
+
+## License
+
+[MIT](LICENSE)

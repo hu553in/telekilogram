@@ -37,7 +37,6 @@ linters:
     - gocheckcompilerdirectives
     - gochecknoglobals
     - gochecknoinits
-    - gochecksumtype
     - gocognit
     - goconst
     - gocritic
@@ -70,18 +69,14 @@ linters:
     - nosprintfhostport
     - perfsprint
     - predeclared
-    - promlinter
-    - protogetter
     - reassign
     - recvcheck
     - revive
     - rowserrcheck
     - sloglint
-    - spancheck
     - sqlclosecheck
     - staticcheck
     - testableexamples
-    - testifylint
     - testpackage
     - tparallel
     - unconvert
@@ -142,9 +137,6 @@ linters:
     funlen:
       lines: 100
       statements: 50
-
-    gochecksumtype:
-      default-signifies-exhaustive: false
 
     gocognit:
       min-complexity: 20
